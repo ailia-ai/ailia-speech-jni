@@ -159,6 +159,17 @@ class AiliaSpeech(
          */
         @JvmStatic
         external fun getQNNModelName(): String?
+
+        /**
+         * Returns the model name used in precompiled package filenames for the current device.
+         *
+         * The name identifies a MediaTek or Qualcomm SoC. No Speech instance is required.
+         * On Qualcomm devices the QNN plug-in is loaded on demand.
+         *
+         * @return The model name (for example, "mt6991" or "qcs6490"), or null if unavailable.
+         */
+        @JvmStatic
+        external fun getModelName(): String?
     }
 
     private var ailiaSpeech: Long = 0
