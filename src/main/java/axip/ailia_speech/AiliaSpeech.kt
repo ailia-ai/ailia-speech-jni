@@ -105,6 +105,14 @@ class AiliaSpeech(
         /** Constraint by words. Separate words with commas. */
         const val AILIA_SPEECH_CONSTRAINT_WORDS = (1)
 
+        // Quantization modes
+
+        /** Use the default inference path. */
+        const val AILIA_SPEECH_QUANTIZATION_NONE = (0)
+
+        /** Enable INT8 inference for Whisper and SenseVoice Small ONNX models. */
+        const val AILIA_SPEECH_QUANTIZATION_INT8 = (1)
+
         // Flags
 
         /** Default flag (no option). */
@@ -182,7 +190,10 @@ class AiliaSpeech(
      * Destroys the ailia Speech instance.
      */
     fun close() {
-        destroy(ailiaSpeech)
+        if (ailiaSpeech != 0L) {
+            destroy(ailiaSpeech)
+            ailiaSpeech = 0L
+        }
     }
 
     /**
@@ -200,6 +211,17 @@ class AiliaSpeech(
      */
     fun openModel(encoderPath: String, decoderPath: String, modelType: Int): Int {
         return openModelFile(ailiaSpeech, encoderPath, decoderPath, modelType)
+    }
+
+    /**
+     * Selects quantization for Whisper and SenseVoice Small ONNX models.
+     * Call before opening a model. Use the default mode for compiled packages.
+     *
+     * @param mode [AILIA_SPEECH_QUANTIZATION_NONE] (default) or [AILIA_SPEECH_QUANTIZATION_INT8].
+     * @return 0 on success, or a native error code.
+     */
+    fun setQuantizationMode(mode: Int): Int {
+        return setQuantizationMode(ailiaSpeech, mode)
     }
 
     /**
@@ -463,6 +485,8 @@ class AiliaSpeech(
     private external fun destroy(handle: Long)
 
     private external fun openModelFile(handle: Long, encoder_path: String, decoder_path: String, model_type: Int): Int
+
+    private external fun setQuantizationMode(handle: Long, mode: Int): Int
 
     private external fun setQNNGraphSwitching(handle: Long, enable: Int): Int
 
